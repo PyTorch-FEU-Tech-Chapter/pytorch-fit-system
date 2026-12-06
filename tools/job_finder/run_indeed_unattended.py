@@ -72,6 +72,9 @@ from resume_builder.job_application.dynamic_layout_runtime import (  # noqa: E40
 _WRITE_LOCK = Lock()
 _APPLY_SELECTORS = (
     "[data-testid=indeedApplyButton]",
+    # 2026 /viewjob layout: "Apply with Indeed" is a link, not a button. The destination
+    # host (smartapply.indeed.com vs company site) still decides how it is handled.
+    "a[data-testid=viewjob-indeed-apply]:visible",
     "button:visible:has-text('Apply on company site')",
     "a:visible:has-text('Apply on company site')",
     "button:visible:has-text('Apply now')",

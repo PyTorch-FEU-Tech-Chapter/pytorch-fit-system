@@ -785,6 +785,10 @@ def test_listing_evidence_reads_new_indeed_description_container():
     assert "Remote" in description and "FastAPI" in description
 
 
+def test_apply_selectors_cover_2026_viewjob_link():
+    assert "a[data-testid=viewjob-indeed-apply]:visible" in runner._APPLY_SELECTORS
+
+
 def test_employment_type_read_from_job_details_block_only():
     text = ("Job details\nPHP 60,000 a month\nFull-time\nRemote\n"
             "Full job description\nfully remote independent contracting setup")
