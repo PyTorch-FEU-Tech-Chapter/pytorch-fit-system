@@ -226,6 +226,20 @@ def _visible_text(page, selector: str) -> str:
     return locator.inner_text() if locator.count() and locator.is_visible() else ""
 
 
+# Indeed /viewjob description containers, legacy first. The 2026 layout dropped
+# #jobDescriptionText; viewjob-job-content holds the "Job details" block (pay, job type,
+# work location such as "Remote") plus the full description.
+_DESCRIPTION_SELECTORS = ("#jobDescriptionText", "[data-testid=viewjob-job-content]")
+
+
+def _listing_description(page) -> str:
+    for selector in _DESCRIPTION_SELECTORS:
+        text = _visible_text(page, selector)
+        if text.strip():
+            return text
+    return ""
+
+
 def _rendered_salary_signal(page) -> str:
     for selector in (
         "#salaryInfoAndJobType",
@@ -315,7 +329,7 @@ def _wait_for_listing_evidence(
     while True:
         try:
             body_text = _visible_text(page, "body")
-            description = _visible_text(page, "#jobDescriptionText")
+            description = _listing_description(page)
         except Exception:
             body_text = ""
             description = ""

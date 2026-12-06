@@ -755,6 +755,36 @@ def test_listing_evidence_waits_for_hydrated_identity_and_description():
     assert page.waited_ms == 500
 
 
+class _NewLayoutListingPage:
+    """2026 Indeed /viewjob: no #jobDescriptionText; details live in viewjob-job-content."""
+
+    def locator(self, selector):
+        return _TextLocator(self, selector)
+
+    def text_at(self, selector):
+        return {
+            "body": "Tidewrk — Python Backend Developer",
+            "[data-testid=viewjob-job-content]": "Job details\nRemote\nFull job description\nFastAPI",
+        }.get(selector, "")
+
+    def wait_for_timeout(self, milliseconds):
+        raise AssertionError("hydrated page should not wait")
+
+
+def test_listing_evidence_reads_new_indeed_description_container():
+    job = runner.IndeedUnattendedJob(
+        task_id="job",
+        company="Tidewrk",
+        job_title="Python Backend Developer",
+        listing_url="https://ph.indeed.com/viewjob?jk=job",
+        target_country="Philippines",
+    )
+
+    _, description = runner._wait_for_listing_evidence(_NewLayoutListingPage(), job)
+
+    assert "Remote" in description and "FastAPI" in description
+
+
 class _ApplyLocator:
     def __init__(self, page):
         self.page = page

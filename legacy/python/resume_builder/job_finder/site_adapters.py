@@ -195,7 +195,7 @@ def _indeed_layout(page_url: str, html: str) -> LearnedJobListingLayout:
             detail_navigation_mode="same_page_panel",
             result_item_click_selector="a.jcs-JobTitle",
             detail_panel_selector="div.jobsearch-RightPane",
-            detail_loaded_selector="div#jobDescriptionText",
+            detail_loaded_selector="div#jobDescriptionText, [data-testid=viewjob-job-content]",
             requires_click_to_reveal_detail=True,
         ),
         rules=[
