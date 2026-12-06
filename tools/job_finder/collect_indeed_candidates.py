@@ -881,9 +881,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--job-level",
-        choices=("junior", "intern"),
+        choices=("junior", "intern", "unknown"),
         action="append",
         default=[],
+        help=(
+            "Accepted title levels (default: junior + intern). 'unknown' admits titles with no "
+            "level word; senior titles and experience-year blockers still apply."
+        ),
     )
     parser.add_argument(
         "--seed-manifest",
