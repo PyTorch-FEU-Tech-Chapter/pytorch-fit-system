@@ -201,4 +201,8 @@ class Resume(BaseModel):
     achievements: list[ResumeAchievement] = Field(default_factory=list)
     academic_highlights: list[ResumeAcademicHighlight] = Field(default_factory=list)
     references: list[ResumeReference] = Field(default_factory=list)
+    skills_position: Literal["top", "bottom"] = Field(
+        default="top",
+        description="'bottom' renders Skills after Education (ATS keyword block); default keeps it under Summary.",
+    )
     generated_on: date = Field(default_factory=date.today)

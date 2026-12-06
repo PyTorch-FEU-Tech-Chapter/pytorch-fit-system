@@ -435,6 +435,25 @@ def test_references_section_rendered(templates_dir):
         assert "Direct manager" in out
 
 
+def test_skills_position_bottom_moves_skills_after_education(templates_dir):
+    """Default keeps Skills before Experience; 'bottom' renders it after Education."""
+    from resume_builder.core.models import ResumeEducation, ResumeExperience, ResumeSkillGroup
+    from resume_builder.renderers.html_renderer import HtmlRenderer
+
+    resume = _resume_with_all_contacts()
+    resume.skill_groups = [ResumeSkillGroup(name="Languages", items=["Python"])]
+    resume.experience = [ResumeExperience(role="Engineer", company="Acme")]
+    resume.education = [ResumeEducation(school="FEU Tech")]
+    for render in (HtmlRenderer(templates_dir).render, MarkdownRenderer(templates_dir).render):
+        top = render(resume)
+        assert top.index("Skills") < top.index("Experience")
+        resume.skills_position = "bottom"
+        bottom = render(resume)
+        assert bottom.count("Skills") == 1
+        assert bottom.index("Education") < bottom.index("Skills")
+        resume.skills_position = "top"
+
+
 def test_md_contact_name_in_contact_line(templates_dir):
     """Markdown: name appears bolded in the single contact line."""
     md = MarkdownRenderer(templates_dir).render(_resume_with_all_contacts())

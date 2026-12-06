@@ -159,6 +159,7 @@
   </section>
   {% endif %}
 
+  {% macro skills_section() %}
   {% if resume.skill_groups or resume.skills %}
   <section>
     <h2>Skills</h2>
@@ -176,6 +177,9 @@
     {% endif %}
   </section>
   {% endif %}
+  {% endmacro %}
+
+  {% if resume.skills_position != "bottom" %}{{ skills_section() }}{% endif %}
 
   {% if resume.experience %}
   <section>
@@ -295,6 +299,8 @@
     {% endfor %}
   </section>
   {% endif %}
+
+  {% if resume.skills_position == "bottom" %}{{ skills_section() }}{% endif %}
 
   {% if resume.references %}
   <section>

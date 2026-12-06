@@ -11,6 +11,7 @@
 
 {{ resume.summary }}
 
+{% macro skills_section() %}
 {% if resume.skill_groups or resume.skills %}
 ---
 
@@ -25,6 +26,8 @@
 {% endif %}
 
 {% endif %}
+{% endmacro %}
+{% if resume.skills_position != "bottom" %}{{ skills_section() }}{% endif %}
 {% if resume.experience %}
 ---
 
@@ -114,6 +117,7 @@
 
 {% endfor %}
 {% endif %}
+{% if resume.skills_position == "bottom" %}{{ skills_section() }}{% endif %}
 {% if resume.references %}
 ---
 
