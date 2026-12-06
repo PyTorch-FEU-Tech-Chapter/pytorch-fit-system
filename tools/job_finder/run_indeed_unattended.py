@@ -6,6 +6,7 @@ import argparse
 import heapq
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -230,6 +231,22 @@ def _visible_text(page, selector: str) -> str:
 # #jobDescriptionText; viewjob-job-content holds the "Job details" block (pay, job type,
 # work location such as "Remote") plus the full description.
 _DESCRIPTION_SELECTORS = ("#jobDescriptionText", "[data-testid=viewjob-job-content]")
+
+
+def _job_details_employment_type(description: str) -> str:
+    """Employment type from the rendered "Job details" block only (not the prose below it,
+    which can mention e.g. "contracting" in passing). Empty when not stated."""
+    match = re.search(r"job details(.*?)(full job description|$)", description, re.I | re.S)
+    if not match:
+        return ""
+    block = match.group(1).casefold()
+    if re.search(r"\b(internship|ojt)\b", block):
+        return "internship"
+    if re.search(r"\b(contract|fixed[ -]?term|temporary)\b", block):
+        return "contract"
+    if re.search(r"\b(full[ -]?time|permanent)\b", block):
+        return "full_time"
+    return ""
 
 
 def _listing_description(page) -> str:
@@ -1149,6 +1166,8 @@ def _worker(job: IndeedUnattendedJob, args: argparse.Namespace) -> BatchApplicat
         salary = parse_salary_signal(_rendered_salary_signal(page) or job.salary_signal)
         job = job.model_copy(
             update={
+                "employment_type": job.employment_type
+                or _job_details_employment_type(description),
                 "salary_signal": salary.raw,
                 "salary_monthly_min_php": salary.monthly_min_php,
                 "salary_monthly_max_php": salary.monthly_max_php,
