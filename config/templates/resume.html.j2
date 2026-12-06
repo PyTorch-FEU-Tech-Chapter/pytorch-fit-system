@@ -129,6 +129,7 @@
       <span class="name">{{ resume.contact.name or "Your Name" }}</span>
       {% if resume.contact.email %}<span class="sep">·</span><span>{{ resume.contact.email }}</span>{% endif %}
       {% if resume.contact.phone %}<span class="sep">·</span><span>{{ resume.contact.phone }}</span>{% endif %}
+      {% if resume.contact.show_location and resume.contact.location %}<span class="sep">·</span><span>{{ resume.contact.location }}</span>{% endif %}
       {% if resume.contact.github %}
         {% set _gh = declutter_link(resume.contact.github, "github") %}
         <span class="sep">·</span>
@@ -290,6 +291,22 @@
       </div>
       {% if e.degree or e.field %}<div class="degree">{{ e.degree }}{% if e.field %} · {{ e.field }}{% endif %}</div>{% endif %}
       {% if e.notes %}<ul class="bullets">{% for n in e.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if resume.references %}
+  <section>
+    <h2>References</h2>
+    {% for r in resume.references %}
+    {# One line per referee: name, role, contact; relationship right-aligned. #}
+    {% set _role = [r.title, r.company] | select | join(", ") %}
+    <div class="edu">
+      <div class="row">
+        <span><span class="school">{{ r.name }}</span>{% if _role %}<span class="degree"> — {{ _role }}</span>{% endif %}{% for c in [r.email, r.phone] | select %}<span class="degree"> · <span style="white-space:nowrap">{{ c }}</span></span>{% endfor %}</span>
+        {% if r.relationship %}<span class="when">{{ r.relationship }}</span>{% endif %}
+      </div>
     </div>
     {% endfor %}
   </section>

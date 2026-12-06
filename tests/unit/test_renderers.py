@@ -406,6 +406,35 @@ def test_md_contact_no_location(templates_dir):
     assert "Manila, PH" not in md, "Location must not appear in the MD header"
 
 
+def test_location_shown_only_when_opted_in(templates_dir):
+    """show_location=True prints the location in HTML and MD headers; default stays hidden."""
+    from resume_builder.renderers.html_renderer import HtmlRenderer
+
+    resume = _resume_with_all_contacts()
+    resume.contact.show_location = True
+    assert "Manila, PH" in HtmlRenderer(templates_dir).render(resume)
+    assert "Manila, PH" in MarkdownRenderer(templates_dir).render(resume)
+
+
+def test_references_section_rendered(templates_dir):
+    """References render in HTML and MD when present, and are absent otherwise."""
+    from resume_builder.core.models import ResumeReference
+    from resume_builder.renderers.html_renderer import HtmlRenderer
+
+    resume = _resume_with_all_contacts()
+    assert "References" not in HtmlRenderer(templates_dir).render(resume)
+    resume.references = [ResumeReference(name="Jane Roe", title="Engineering Manager",
+                                         company="Acme", relationship="Direct manager",
+                                         email="jane@example.com", phone="0917 000 0000")]
+    html = HtmlRenderer(templates_dir).render(resume)
+    md = MarkdownRenderer(templates_dir).render(resume)
+    for out in (html, md):
+        assert "References" in out
+        assert "Jane Roe" in out and "Engineering Manager, Acme" in out
+        assert "jane@example.com" in out and "0917 000 0000" in out
+        assert "Direct manager" in out
+
+
 def test_md_contact_name_in_contact_line(templates_dir):
     """Markdown: name appears bolded in the single contact line."""
     md = MarkdownRenderer(templates_dir).render(_resume_with_all_contacts())

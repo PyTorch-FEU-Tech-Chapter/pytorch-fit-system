@@ -86,6 +86,10 @@ class ContactInfo(BaseModel):
     email: str | None = None
     phone: str | None = None
     location: str | None = None
+    show_location: bool = Field(
+        default=False,
+        description="Opt-in: print location in the resume header. Off by default (privacy).",
+    )
     website: str | None = None
     github: str | None = None
     linkedin: str | None = None
@@ -155,6 +159,17 @@ class ResumeAchievement(BaseModel):
     display_url: str | None = None
 
 
+class ResumeReference(BaseModel):
+    """A referee the candidate has agreed to list. Contact details are optional."""
+
+    name: str
+    title: str | None = None
+    company: str | None = None
+    relationship: str | None = None
+    email: str | None = None
+    phone: str | None = None
+
+
 class ResumeSkillGroup(BaseModel):
     """Display hierarchy: language/platform parent -> evidenced libraries/frameworks."""
 
@@ -185,4 +200,5 @@ class Resume(BaseModel):
     certifications: list[ResumeCertification] = Field(default_factory=list)
     achievements: list[ResumeAchievement] = Field(default_factory=list)
     academic_highlights: list[ResumeAcademicHighlight] = Field(default_factory=list)
+    references: list[ResumeReference] = Field(default_factory=list)
     generated_on: date = Field(default_factory=date.today)
